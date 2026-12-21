@@ -6,8 +6,8 @@
 <div class="field"><label for="name">Nick</label><input id="name" maxlength="24" placeholder="Digite seu nick" required></div>
 <div class="field"><label for="server">Servidor</label><input id="server" value="1" readonly aria-readonly="true"></div>
 <button type="submit">REALIZAR CADASTRO</button></form>
-<p class="small">O sorteio é destinado ao servidor 1 do Shox. Cada jogador poderá se cadastrar novamente somente após 24 horas.</p></section>
-<div class="success-modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><div class="success-box"><h2 id="successTitle">Cadastro realizado com sucesso!</h2><p>Seu nick foi cadastrado para o sorteio do servidor 1. Você poderá se cadastrar novamente após 24 horas.</p><button type="button" onclick="closeSuccess()">OK</button></div></div>
+<p class="small">O sorteio é destinado ao servidor 1 do Shox. O cadastro fica bloqueado por 24 horas, mas o administrador pode liberar novos cadastros ao clicar em RESETAR.</p></section>
+<div class="success-modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><div class="success-box"><h2 id="successTitle">Cadastro realizado com sucesso!</h2><p>Seu nick foi cadastrado para o sorteio do servidor 1. O administrador pode liberar novos cadastros ao clicar em RESETAR.</p><button type="button" onclick="closeSuccess()">OK</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 function closeSuccess(){$('successModal').classList.remove('show')}
