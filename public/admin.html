@@ -5,15 +5,15 @@
 main{width:min(100%,820px);margin:auto}h1{color:#f6c453;letter-spacing:2px}.card{background:#141b2b;border:1px solid #303b55;border-radius:18px;padding:20px;margin:12px auto}
 input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}input{background:#080e1b;color:white;border:1px solid #3c4863;width:min(100%,330px)}button{background:#f6c453;font-weight:800;cursor:pointer}.secondary{background:#34405a;color:white}.danger{background:#65323b;color:white}button:disabled{opacity:.45;cursor:not-allowed}
 .muted,.small{color:#aab2c5}.hidden{display:none}li{padding:7px;border-bottom:1px solid #30384c;text-align:left}.big{font-size:20px}
-.board{position:relative;width:min(100%,520px);height:390px;margin:18px auto 0;background:radial-gradient(ellipse,#17243a,#0b1220);border:1px solid #394963;border-radius:18px 18px 8px 8px;overflow:hidden}
+.board{position:relative;width:min(100%,520px);height:430px;margin:18px auto 0;background:radial-gradient(ellipse,#17243a,#0b1220);border:1px solid #394963;border-radius:18px 18px 8px 8px;overflow:hidden}
 .peg{position:absolute;width:7px;height:7px;border-radius:50%;background:#dce8f8;box-shadow:0 0 7px #8bbcff;transform:translate(-50%,-50%)}
 .ball{position:absolute;z-index:5;top:8px;left:50%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#48baff 35%,#0753b7 75%);box-shadow:0 0 18px #38aaff;transform:translateX(-50%);display:none}
-.slots{width:min(100%,520px);margin:0 auto 12px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
-.slots b{font-size:clamp(9px,2.3vw,13px);background:#30384c;color:#ffd56c;padding:10px 1px;border-radius:0 0 8px 8px;border-bottom:3px solid #f6c453}
+.slots{position:absolute;z-index:2;left:0;bottom:0;width:100%;height:42px;margin:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.slots b{display:flex;align-items:center;justify-content:center;font-size:clamp(9px,2.3vw,13px);background:#30384c;color:#ffd56c;padding:4px 1px;border-radius:0 0 8px 8px;border-bottom:3px solid #f6c453}
 .slots b.winner{background:#f6c453;color:#101827;box-shadow:0 0 15px #f6c453}
 .result{font-size:clamp(20px,4vw,28px);color:#f6c453;font-weight:800;min-height:38px}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.actions button{min-width:190px;font-size:19px;padding:16px 24px}
-@media(max-width:520px){.board{height:340px}.card{padding:14px}.slots b{padding:8px 0}.actions button{width:100%}}
+@media(max-width:520px){.board{height:390px}.card{padding:14px}.slots b{padding:8px 0}.actions button{width:100%}}
 </style></head>
 <body><main>
 <h1>Vitorcrf1 - Prêmios</h1>
@@ -21,8 +21,7 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 <div id="panel" class="hidden">
 <section class="card">
 <h2>Jogo de Prêmios</h2>
-<div class="board" id="board"><div id="pegs"></div><div class="ball" id="ball"></div></div>
-<div class="slots" id="slots"><b>1K</b><b>2K</b><b>3K</b><b>4K</b><b>5K</b><b>6K</b><b>7K</b><b>8K</b><b>9K</b><b>10K</b></div>
+<div class="board" id="board"><div id="pegs"></div><div class="ball" id="ball"></div><div class="slots" id="slots"><b>1K</b><b>2K</b><b>3K</b><b>4K</b><b>5K</b><b>6K</b><b>7K</b><b>8K</b><b>9K</b><b>10K</b></div></div>
 <p id="playing" class="big">Aguardando próxima rodada</p><div class="result" id="result">Boa sorte!</div>
 <div class="actions"><button id="start" onclick="act('start')">JOGAR</button><button class="danger" onclick="act('reset')">RESETAR</button></div>
 <p id="current" class="small">Pronto para jogar.</p>
@@ -32,8 +31,8 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 </section></div></main>
 <script>
 const $=id=>document.getElementById(id);let pw='',active='',seen='';
-function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<9;row++){const count=row+3,span=Math.min(w-48,(count-1)*37),y=42+row*32;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
-function animateBall(index){const w=$('board').clientWidth,h=$('board').clientHeight,endX=w/10*(index+.5),frames=[];for(let i=0;i<=10;i++){const p=i/10;let x=w/2+(endX-w/2)*p+(i===10?0:Math.sin(i*2.3)*Math.min(32,12+p*18));x=Math.max(13,Math.min(w-13,x));frames.push({left:(x-11)+'px',top:(8+p*(h-48))+'px',transform:'scale('+(1+p*.18)+')'})}$('ball').style.display='block';$('ball').getAnimations().forEach(a=>a.cancel());$('ball').animate(frames,{duration:6300,easing:'cubic-bezier(.32,.02,.55,1)',fill:'forwards'})}
+function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<9;row++){const count=row+3,span=Math.min(w-48,(count-1)*37),y=72+row*32;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
+function animateBall(index){const w=$('board').clientWidth,h=$('board').clientHeight,endX=w/10*(index+.5),frames=[];for(let i=0;i<=10;i++){const p=i/10;let x=w/2+(endX-w/2)*p+(i===10?0:Math.sin(i*2.3)*Math.min(32,12+p*18));x=Math.max(13,Math.min(w-13,x));frames.push({left:(x-11)+'px',top:(8+p*(h-72))+'px',transform:'scale('+(1+p*.18)+')'})}$('ball').style.display='block';$('ball').getAnimations().forEach(a=>a.cancel());$('ball').animate(frames,{duration:6300,easing:'cubic-bezier(.32,.02,.55,1)',fill:'forwards'})}
 drawPegs();window.addEventListener('resize',drawPegs);
 async function login(){pw=$('pw').value;try{let r=await fetch('/api/admin/check',{headers:{'x-admin-password':pw}}),d=await r.json();if(!r.ok)throw Error(d.error||'Senha incorreta');$('login').classList.add('hidden');$('panel').classList.remove('hidden');drawPegs();refresh()}catch(e){$('msg').textContent=e.message||'Não foi possível entrar.';pw=''}}
 function logout(){pw='';$('pw').value='';$('panel').classList.add('hidden');$('login').classList.remove('hidden')}
