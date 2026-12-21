@@ -40,7 +40,7 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 </section></div></main>
 <div id="loadingModal"><div class="modal-card"><h2>Apurando os prêmios...</h2><p id="progressLabel">Carregando 0%</p><div class="progress-track"><div id="progressFill"></div></div><div id="winnerList"></div><button onclick="closeWinners()">FECHAR</button></div></div>
 <script>
-const $=id=>document.getElementById(id);let pw='';const playedParticipants=new Set();let loadingTimer=null,confirmationDelay=null;
+const $=id=>document.getElementById(id);let pw='';const playedParticipants=new Set();let loadingTimer=null,confirmationDelay=null,isDropping=false;
 function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<9;row++){const count=row+3,span=Math.min(w-48,(count-1)*37),y=42+row*32;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
 function dropBalls(){
  [...$('slots').children].forEach(slot=>slot.classList.remove('winner'));
@@ -66,15 +66,15 @@ function showWinners(winners){
  if(confirmationDelay)clearTimeout(confirmationDelay);
  confirmationDelay=setTimeout(()=>{
   confirmationDelay=null;$('loadingModal').classList.add('show');let progress=0;$('progressLabel').textContent='Carregando 0%';$('progressFill').style.width='0%';
-  loadingTimer=setInterval(()=>{progress=Math.min(100,progress+1);$('progressLabel').textContent='Carregando '+progress+'%';$('progressFill').style.width=progress+'%';if(progress>=100){clearInterval(loadingTimer);loadingTimer=null;$('progressLabel').textContent='100% — Prêmios confirmados!';$('start').disabled=false;$('playing').textContent='Rodada finalizada!';$('result').textContent='Confira os ganhadores e seus prêmios.'}},35);
+  loadingTimer=setInterval(()=>{progress=Math.min(100,progress+1);$('progressLabel').textContent='Carregando '+progress+'%';$('progressFill').style.width=progress+'%';if(progress>=100){clearInterval(loadingTimer);loadingTimer=null;$('progressLabel').textContent='100% — Prêmios confirmados!';isDropping=false;$('start').disabled=false;$('playing').textContent='Bolinha finalizada! Clique em JOGAR para soltar a próxima.';$('result').textContent='Confira os ganhadores e seus prêmios.'}},35);
  },1500);
 }
 function closeWinners(){$('loadingModal').classList.remove('show')}
 drawPegs();window.addEventListener('resize',drawPegs);
 async function login(){pw=$('pw').value;try{let r=await fetch('/api/admin/check',{headers:{'x-admin-password':pw}}),d=await r.json();if(!r.ok)throw Error(d.error||'Senha incorreta');$('login').classList.add('hidden');$('panel').classList.remove('hidden');drawPegs();refresh()}catch(e){$('msg').textContent=e.message||'Não foi possível entrar.';pw=''}}
 function logout(){pw='';$('pw').value='';$('panel').classList.add('hidden');$('login').classList.remove('hidden')}
-async function act(action){try{let r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':pw},body:'{}'}),d=await r.json();if(!r.ok){alert(d.error||'Erro');return}if(action==='reset'){if(confirmationDelay){clearTimeout(confirmationDelay);confirmationDelay=null;}playedParticipants.clear();[...$('slots').children].forEach(slot=>slot.classList.remove('winner'));$('ballLayer').innerHTML='';closeWinners();if(loadingTimer){clearInterval(loadingTimer);loadingTimer=null;}$('start').disabled=false;$('playing').textContent='Rodada resetada. Pronto para jogar.';$('result').textContent='Boa sorte!'}refresh()}catch{alert('Falha de conexão.')}}
-async function refresh(){try{let s=await(await fetch('/api/admin/state',{headers:{'x-admin-password':pw}})).json();$('count').textContent=s.queue.length;$('queue').innerHTML=s.queue.map(p=>'<li>'+p.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</li>').join('');$('current').textContent='Painel pronto para animar os jogadores registrados.';$('start').disabled=$('loadingModal').classList.contains('show') || $('ballLayer').children.length>0;
+async function act(action){try{let r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':pw},body:'{}'}),d=await r.json();if(!r.ok){alert(d.error||'Erro');return}if(action==='reset'){if(confirmationDelay){clearTimeout(confirmationDelay);confirmationDelay=null;}isDropping=false;playedParticipants.clear();[...$('slots').children].forEach(slot=>slot.classList.remove('winner'));$('ballLayer').innerHTML='';closeWinners();if(loadingTimer){clearInterval(loadingTimer);loadingTimer=null;}$('start').disabled=false;$('playing').textContent='Rodada resetada. Pronto para jogar.';$('result').textContent='Boa sorte!'}refresh()}catch{alert('Falha de conexão.')}}
+async function refresh(){try{let s=await(await fetch('/api/admin/state',{headers:{'x-admin-password':pw}})).json();$('count').textContent=s.queue.length;$('queue').innerHTML=s.queue.map(p=>'<li>'+p.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</li>').join('');$('current').textContent='Painel pronto para animar os jogadores registrados.';$('start').disabled=isDropping || $('loadingModal').classList.contains('show') || confirmationDelay!==null;
 }catch{}}
 setInterval(()=>{if(pw&&!$('panel').classList.contains('hidden'))refresh()},400);
 </script></body></html>
