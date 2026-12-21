@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — Plinko VIP</title>
+<title>Admin — Vitorcrf1 Prêmios</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1c2b48,#080d19 65%);color:#f5f6fb;font-family:system-ui;padding:18px;text-align:center}
 main{width:min(100%,820px);margin:auto}h1{color:#f6c453;letter-spacing:2px}.card{background:#141b2b;border:1px solid #303b55;border-radius:18px;padding:20px;margin:12px auto}
@@ -18,11 +18,11 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 @media(max-width:520px){.board{height:340px}.card{padding:14px}.slots b{padding:8px 0}}
 </style></head>
 <body><main>
-<h1>PLINKO VIP — ADMIN</h1>
+<h1>VITORCRF1 PRÊMIOS — ADMIN</h1>
 <section class="card" id="login"><h2>Entrar no painel</h2><p class="muted">Faça login com sua senha para controlar o jogo.</p><input id="pw" type="password" placeholder="Sua senha"><button onclick="login()">Entrar</button><p id="msg" class="muted"></p></section>
 <div id="panel" class="hidden">
 <section class="card">
-<h2>Jogo Plinko</h2><p class="muted">Depois do login, é só clicar em jogar para soltar a bolinha.</p>
+<h2>Jogo de Prêmios</h2><p class="muted">Depois do login, é só clicar em jogar para soltar a bolinha.</p>
 <div class="board" id="board"><div id="pegs"></div><div class="ball" id="ball"></div></div>
 <div class="slots" id="slots"><b>1K</b><b>2K</b><b>3K</b><b>4K</b><b>5K</b><b>6K</b><b>7K</b><b>8K</b><b>9K</b><b>10K</b></div>
 <p id="playing" class="big">Aguardando próxima rodada</p><div class="result" id="result">Boa sorte!</div>
