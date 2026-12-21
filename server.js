@@ -1,11 +1,17 @@
 import express from "express";
 import crypto from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PUBLIC_DIR = path.join(__dirname, "public");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "troque-esta-senha";
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(PUBLIC_DIR));
 
 let queue = [];
 let current = null;
@@ -65,5 +71,5 @@ app.post("/api/admin/clear", admin, (_req, res) => {
   res.json({ ok: true, state: publicState() });
 });
 
-app.get("/admin", (_req, res) => res.sendFile(process.cwd() + "/public/admin.html"));
+app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
 app.listen(PORT, () => console.log(`Plinko VIP online na porta ${PORT}`));
