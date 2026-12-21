@@ -60,7 +60,7 @@ app.post("/api/admin/clear",admin,(_req,res)=>{
 });
 app.post("/api/admin/reset",admin,(_req,res)=>{
   if(spinning)return res.status(409).json({error:"Aguarde a bolinha terminar antes de resetar."});
-  queue=[];lastResult=null;res.json({ok:true,state:adminState()});
+  queue=[];lastResult=null;registrations.clear();res.json({ok:true,state:adminState()});
 });
 
 app.get("/admin",(_req,res)=>res.sendFile(path.join(PUBLIC_DIR,"admin.html")));
