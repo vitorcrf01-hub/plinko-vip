@@ -42,7 +42,7 @@ function dropBalls(){
  const w=$('board').clientWidth,h=$('board').clientHeight,layer=$('ballLayer');
  names.forEach((name,i)=>{
   const ball=document.createElement('div');ball.className='named-ball';ball.textContent=name;ball.title=name;layer.appendChild(ball);
-  const target=Math.floor(Math.random()*10),endX=w/10*(target+.5),frames=[];
+  const target=Math.floor(Math.random()*10),slot=$('slots').children[target],boardRect=$('board').getBoundingClientRect(),slotRect=slot.getBoundingClientRect(),endX=slotRect.left-boardRect.left+slotRect.width/2,frames=[];
   for(let step=0;step<=32;step++){const p=step/32,sway=Math.sin(step*1.9+i*.8)*Math.min(30,8+p*20),bounce=Math.abs(Math.sin(step*2.3+i))*(1-p)*8;const x=Math.max(18,Math.min(w-18,w/2+(endX-w/2)*p+sway));frames.push({left:x+'px',top:(8+p*(h-50)-bounce)+'px',transform:'translate(-50%,0) rotate('+(step*24)+'deg)'});}
   const anim=ball.animate(frames,{duration:5200+i*35,delay:i*100,easing:'linear',fill:'forwards'});
   anim.onfinish=()=>{ball.style.left=endX+'px';ball.style.top=(h-36)+'px';ball.style.transform='translate(-50%,0)';ball.style.boxShadow='0 0 20px #f6c453';ball.style.background='radial-gradient(circle at 35% 30%,#fff,#f6c453 40%,#b66b08 85%)';};
