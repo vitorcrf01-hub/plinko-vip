@@ -89,9 +89,7 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
     <canvas id="cv" width="600" height="460"></canvas>
    </div>
 
-   <p id="playing" class="big">Aguardando próxima rodada</p>
-   <div class="result" id="result">Boa sorte!</div>
-  </section>
+   </section>
 
   <aside class="side">
    <section class="card">
@@ -402,7 +400,6 @@ function land(b,now){
  }
 
  if(totalLanded>=totalLaunched){
-  $('playing').textContent='Todas as bolinhas chegaram ao prêmio!';
  }
 }
 
