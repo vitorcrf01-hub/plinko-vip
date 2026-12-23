@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -173,10 +174,23 @@ const x=cv.getContext('2d');
 
 /* PRÊMIOS FIXOS */
 const vals=[
-10,0,4,1.5,9,3.5,6,
-0,7,1,0,7.5,2,0,
-5,3,8,
+ 10,0,4,1.5,9,3.5,6,
+ 0,7,1,0,7.5,2,0,
+ 5,3,8
 ];
+
+/* PORCENTAGEM DE CADA CASA — TOTAL 100% */
+const chances=[
+  1,1,2,2,3,3,4,4,5,
+  5,6,6,7,8,10,15,18
+];
+
+/* CONFERE AS PORCENTAGENS */
+if(chances.length!==17 ||
+   chances.some(v=>v<0) ||
+   chances.reduce((a,b)=>a+b,0)!==100){
+ throw new Error('As chances devem ter 17 valores e somar 100%.');
+}
 
 function spark(px,py,now,n,v){
  for(let i=0;i<n;i++){
@@ -272,23 +286,51 @@ function draw(now){
  });
 }
 
+/* SORTEIA A CASA CONFORME AS PORCENTAGENS */
 function mkBall(name,idx,startAt){
+
+ let sorteio=Math.random()*100;
  let R=0;
+
+ for(let i=0;i<chances.length;i++){
+  sorteio-=chances[i];
+
+  if(sorteio<0){
+   R=i;
+   break;
+  }
+ }
+
+ /* CAMINHO ALEATÓRIO ATÉ A CASA SORTEADA */
+ const movimentos=Array(16).fill(0);
+
+ for(let i=0;i<R;i++){
+  movimentos[i]=1;
+ }
+
+ for(let i=movimentos.length-1;i>0;i--){
+  const j=rnd(i+1);
+
+  [movimentos[i],movimentos[j]]=
+  [movimentos[j],movimentos[i]];
+ }
+
+ let pos=0;
  const pts=[{x:W/2,y:Y0-26}];
 
  for(let k=0;k<16;k++){
   pts.push({
-   x:W/2+(R-k/2)*DX,
+   x:W/2+(pos-k/2)*DX,
    y:Y0+k*DY-7,
    r:k,
-   i:R+1
+   i:pos+1
   });
 
-  if(rnd(2))R++;
+  pos+=movimentos[k];
  }
 
  pts.push({
-  x:W/2+(R-8)*DX,
+  x:W/2+(pos-8)*DX,
   y:SY+11
  });
 
@@ -353,10 +395,6 @@ function land(b,now){
 
  $('result').textContent=b.name+' → '+vals[b.R]+'Km';
 
- /*
-  Se a janela estiver fechada, abre novamente
-  para mostrar o novo ganhador.
- */
  if(!modalOpen){
   openApuration();
  }else{
@@ -557,11 +595,7 @@ async function act(action){
    $('playing').textContent='Rodada resetada. Pronto para jogar.';
    $('result').textContent='Boa sorte!';
 
-   /*
-    Não embaralha os prêmios no RESETAR.
-    A ordem fixa permanece a mesma.
-   */
-
+   /* MANTÉM OS PRÊMIOS E AS PORCENTAGENS FIXOS */
    setButtons();
   }
 
