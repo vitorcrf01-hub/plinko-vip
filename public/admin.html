@@ -511,7 +511,12 @@ function closeWinners(){
 
 /* LISTA DE PARTICIPANTES */
 function renderQueue(){
- $('count').textContent=queueNames.length;
+
+ const restantes=queueNames.filter(n=>
+  !played.has(norm(n))
+ );
+
+ $('count').textContent=restantes.length;
 
  $('queue').innerHTML=queueNames.map(n=>
   '<li'+
