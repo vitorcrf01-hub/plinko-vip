@@ -66,7 +66,7 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
  padding:10px;border-bottom:1px solid #30384c
 }
 
-/* PAINEL DE PORCENTAGENS */
+/* CONFIGURAÇÕES */
 .chance-grid{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
@@ -101,6 +101,13 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
  font-size:18px;
 }
 #chanceMessage{min-height:24px}
+.config-buttons button{
+ width:100%;
+ max-width:420px;
+ margin:7px auto;
+ display:block;
+ padding:15px;
+}
 @media(max-width:500px){
  .chance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -120,28 +127,8 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
  <p id="msg" class="muted"></p>
 </section>
 
+<!-- PAINEL PRINCIPAL -->
 <div id="panel" class="hidden">
-
- <section class="card">
-  <h2>⚙️ CONFIGURAR PORCENTAGENS</h2>
-  <p class="muted">
-   Configure a chance de cada uma das 17 casas.
-   Quanto maior o número, maior a chance de sair.
-  </p>
-
-  <div class="total-box">
-   Soma das chances: <strong id="chanceTotal">0%</strong>
-   <p class="small">A soma não precisa ser exatamente 100%. O sistema calcula proporcionalmente.</p>
-  </div>
-
-  <div class="chance-grid" id="chanceGrid"></div>
-
-  <button onclick="saveChances()">SALVAR PORCENTAGENS</button>
-  <button class="secondary" onclick="loadChances()">RECARREGAR SALVAS</button>
-  <button class="danger" onclick="restoreChances()">RESTAURAR PADRÃO</button>
-
-  <p id="chanceMessage" class="muted"></p>
- </section>
 
  <div class="lay">
 
@@ -164,12 +151,56 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
 
    <section class="card">
     <button class="danger" onclick="act('reset')">RESETAR</button>
-    <p class="small">O RESETAR libera novos cadastros e reinicia o prazo de 24 horas.</p>
+
+    <button class="secondary" onclick="openConfig()">⚙️ CONFIG</button>
+
     <button class="secondary" onclick="logout()">Sair do painel</button>
    </section>
   </aside>
 
  </div>
+</div>
+
+<!-- TELA SEPARADA DE CONFIGURAÇÃO -->
+<div id="configScreen" class="hidden">
+
+ <section class="card">
+  <h2>⚙️ CONFIGURAR PORCENTAGENS</h2>
+
+  <p class="muted">
+   Configure a chance de cada uma das 17 casas.
+   Quanto maior o número, maior a chance de sair.
+  </p>
+
+  <div class="total-box">
+   Soma das chances: <strong id="chanceTotal">0%</strong>
+   <p class="small">
+    A soma não precisa ser exatamente 100%.
+    O sistema calcula proporcionalmente.
+   </p>
+  </div>
+
+  <div class="chance-grid" id="chanceGrid"></div>
+
+  <div class="config-buttons">
+   <button onclick="saveChances()">SALVAR PORCENTAGENS</button>
+
+   <button class="secondary" onclick="loadChances()">
+    RECARREGAR SALVAS
+   </button>
+
+   <button class="danger" onclick="restoreChances()">
+    RESTAURAR PADRÃO
+   </button>
+
+   <button class="secondary" onclick="closeConfig()">
+    VOLTAR
+   </button>
+  </div>
+
+  <p id="chanceMessage" class="muted"></p>
+ </section>
+
 </div>
 
 </main>
@@ -238,6 +269,20 @@ let chances=[
 
 const DEFAULT_CHANCES=[...chances];
 
+/* ABRIR CONFIGURAÇÕES */
+function openConfig(){
+ $('panel').classList.add('hidden');
+ $('configScreen').classList.remove('hidden');
+ createChanceInputs();
+ loadChances();
+}
+
+/* VOLTAR AO PAINEL */
+function closeConfig(){
+ $('configScreen').classList.add('hidden');
+ $('panel').classList.remove('hidden');
+}
+
 /* CRIA OS 17 CAMPOS */
 function createChanceInputs(){
  $('chanceGrid').innerHTML=vals.map((v,i)=>`
@@ -275,6 +320,8 @@ function updateChanceTotal(){
 /* CARREGAR DO SERVIDOR */
 async function loadChances(){
  try{
+  $('chanceMessage').textContent='Carregando...';
+
   const r=await fetch('/api/admin/chances',{
    headers:{'x-admin-password':pw}
   });
@@ -335,6 +382,7 @@ async function saveChances(){
   if(!r.ok)throw Error(d.error||'Erro ao salvar.');
 
   chances=values;
+
   $('chanceMessage').textContent='✓ Porcentagens salvas com sucesso!';
  }catch(e){
   $('chanceMessage').textContent=e.message;
@@ -621,6 +669,7 @@ async function login(){
   if(!r.ok)throw Error(d.error||'Senha incorreta');
 
   $('login').classList.add('hidden');
+  $('configScreen').classList.add('hidden');
   $('panel').classList.remove('hidden');
 
   createChanceInputs();
@@ -637,9 +686,11 @@ function logout(){
  pw='';
  $('pw').value='';
  $('panel').classList.add('hidden');
+ $('configScreen').classList.add('hidden');
  $('login').classList.remove('hidden');
 }
 
+/* AÇÕES DO PAINEL */
 async function act(action){
  try{
   const r=await fetch('/api/admin/'+action,{
