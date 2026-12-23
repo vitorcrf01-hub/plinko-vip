@@ -187,9 +187,9 @@ const chances=[
 
 /* CONFERE AS PORCENTAGENS */
 if(chances.length!==17 ||
-   chances.some(v=>v<0) ||
-   chances.reduce((a,b)=>a+b,0)!==100){
- throw new Error('As chances devem ter 17 valores e somar 100%.');
+   chances.some(v=>!Number.isFinite(v)||v<0) ||
+   chances.reduce((a,b)=>a+b,0)<=0){
+ throw new Error('Configure 17 valores válidos e uma soma maior que zero.');
 }
 
 function spark(px,py,now,n,v){
