@@ -5,15 +5,15 @@
 main{width:min(100%,820px);margin:auto}h1{color:#f6c453;letter-spacing:2px}.card{background:#141b2b;border:1px solid #303b55;border-radius:18px;padding:20px;margin:12px auto}
 input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}input{background:#080e1b;color:white;border:1px solid #3c4863;width:min(100%,330px)}button{background:#f6c453;font-weight:800;cursor:pointer}.secondary{background:#34405a;color:white}.danger{background:#65323b;color:white}button:disabled{opacity:.45;cursor:not-allowed}
 .muted,.small{color:#aab2c5}.hidden{display:none}li{padding:7px;border-bottom:1px solid #30384c;text-align:left}.big{font-size:20px}
-.board{position:relative;width:min(100%,560px);height:390px;margin:18px auto 0;background:radial-gradient(ellipse,#17243a,#0b1220);border:1px solid #394963;border-radius:18px 18px 8px 8px;overflow:hidden}
-.peg{position:absolute;width:7px;height:7px;border-radius:50%;background:#dce8f8;box-shadow:0 0 7px #8bbcff;transform:translate(-50%,-50%)}
-.named-ball{position:absolute;z-index:6;top:8px;left:50%;width:30px;min-width:30px;max-width:30px;height:30px;aspect-ratio:1/1;padding:3px;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#48baff 35%,#0753b7 75%);box-shadow:0 0 16px #38aaff;color:#fff;font-size:7px;font-weight:900;line-height:1;text-shadow:0 1px 3px #001;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;border:1px solid #b9e5ff}.named-ball:after{content:"";position:absolute;inset:-5px;border:2px solid rgba(91,190,255,.65);border-radius:50%;animation:ballPulse .7s ease-out infinite}@keyframes ballPulse{0%{transform:scale(.65);opacity:.9}100%{transform:scale(1.65);opacity:0}}
-.slots{position:absolute;z-index:2;left:0;bottom:0;width:100%;height:42px;margin:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0}
-.slots b{display:flex;align-items:center;justify-content:center;font-size:clamp(9px,2.3vw,13px);background:#30384c;color:#ffd56c;padding:4px 1px;border-radius:0 0 8px 8px;border-bottom:3px solid #f6c453;border-right:1px solid #59647a}
-.slots b.winner{background:#f6c453;color:#101827;box-shadow:0 0 15px #f6c453}
+.board{position:relative;width:min(100%,560px);height:410px;margin:18px auto 0;background:radial-gradient(ellipse at center,#171717,#090909 75%);border:1px solid #252525;border-radius:10px;overflow:hidden}
+.peg{position:absolute;width:4px;height:4px;border-radius:50%;background:#a9a9a9;box-shadow:0 0 5px rgba(255,255,255,.28);transform:translate(-50%,-50%)}
+.named-ball{position:absolute;z-index:6;top:8px;left:50%;width:14px;min-width:14px;height:14px;padding:0;overflow:visible;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9f3ff,#1689ff 55%,#0753b7);box-shadow:0 0 12px #1689ff;color:transparent;font-size:0;transform:translateX(-50%);border:1px solid #9bd7ff}100%{transform:scale(1.65);opacity:0}}
+.slots{position:absolute;z-index:2;left:2%;bottom:8px;width:96%;height:23px;margin:0;display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
+.slots b{display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.5vw,10px);background:#0877d8;color:#fff;padding:2px 0;border-radius:3px;font-weight:800;white-space:nowrap}
+.slots b.winner{background:#f6c453;color:#101827;box-shadow:0 0 12px #f6c453}
 .result{font-size:clamp(20px,4vw,28px);color:#f6c453;font-weight:800;min-height:38px}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.actions button{min-width:190px;font-size:19px;padding:16px 24px}
-@media(max-width:520px){.board{height:340px}.card{padding:14px}.slots b{padding:8px 0}.actions button{width:100%}}
+@media(max-width:520px){.board{height:340px}.card{padding:14px}.slots b{padding:2px 0;font-size:7px}.actions button{width:100%}}
 
 #loadingModal{position:fixed;inset:0;z-index:30;background:rgba(3,7,15,.88);display:none;align-items:center;justify-content:center;padding:18px}
 #loadingModal.show{display:flex}
@@ -30,7 +30,7 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 <div id="panel" class="hidden">
 <section class="card">
 <h2>Jogo de Prêmios</h2>
-<div class="board" id="board"><div id="pegs"></div><div id="ballLayer"></div><div class="slots" id="slots"><b>1K</b><b>2K</b><b>3K</b><b>4K</b><b>5K</b><b>6K</b><b>7K</b><b>8K</b><b>9K</b><b>10K</b></div></div>
+<div class="board" id="board"><div id="pegs"></div><div id="ballLayer"></div><div class="slots" id="slots"><b>x10K</b><b>x217</b><b>x22</b><b>x5</b><b>x1.8</b><b>x0.75</b><b>x0.3</b><b>x0.2</b><b>x0.1</b><b>x0.2</b><b>x0.3</b><b>x0.75</b><b>x1.8</b><b>x5</b><b>x22</b><b>x217</b><b>x10K</b></div></div>
 <p id="playing" class="big">Aguardando próxima rodada</p><div class="result" id="result">Boa sorte!</div>
 <div class="actions"><button id="start" onclick="dropBalls()">JOGAR</button><button class="danger" onclick="act('reset')">RESETAR</button></div>
 <p id="current" class="small">Pronto para jogar.</p>
@@ -41,24 +41,34 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 <div id="loadingModal"><div class="modal-card"><h2>Apurando os prêmios...</h2><p id="progressLabel">Carregando 0%</p><div class="progress-track"><div id="progressFill"></div></div><div id="winnerList"></div><button onclick="closeWinners()">FECHAR</button></div></div>
 <script>
 const $=id=>document.getElementById(id);let pw='';const playedParticipants=new Set();let loadingTimer=null,confirmationDelay=null,isDropping=false;
-function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<9;row++){const count=row+3,span=Math.min(w-48,(count-1)*37),y=42+row*32;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
+function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<14;row++){const count=row+3,span=Math.min(w-24,(count-1)*34),y=24+row*25;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
 function dropBalls(){
  [...$('slots').children].forEach(slot=>slot.classList.remove('winner'));
  const registered=[...$('queue').children].map(li=>li.textContent.trim()).filter(Boolean);
  const uniqueNames=[...new Map(registered.map(name=>[name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(),name])).values()];
- const names=uniqueNames.filter(name=>!playedParticipants.has(name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()));
+ const name=uniqueNames.find(n=>!playedParticipants.has(n.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()));
  if(!registered.length){$('playing').textContent='Nenhum jogador registrado.';return}
- if(!names.length){$('playing').textContent='Todos os participantes já tiveram uma bolinha nesta rodada.';return}
- names.forEach(name=>playedParticipants.add(name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()));
- const w=$('board').clientWidth,h=$('board').clientHeight,layer=$('ballLayer');let completed=0;const winners=[];$('start').disabled=true;
- names.forEach((name,i)=>{
-  const ball=document.createElement('div');ball.className='named-ball';ball.textContent=name;ball.title=name;layer.appendChild(ball);
-  const target=Math.floor(Math.random()*10),prize=(target+1)*1000;winners.push({name,prize});const slot=$('slots').children[target],boardRect=$('board').getBoundingClientRect(),slotRect=slot.getBoundingClientRect(),endX=slotRect.left-boardRect.left+slotRect.width/2,frames=[];
-  for(let step=0;step<=32;step++){const p=step/32,sway=Math.sin(step*1.9+i*.8)*Math.min(30,8+p*20),bounce=Math.abs(Math.sin(step*2.3+i))*(1-p)*8;const x=Math.max(18,Math.min(w-18,w/2+(endX-w/2)*p+sway));frames.push({left:x+'px',top:(8+p*(h-50)-bounce)+'px',transform:'translate(-50%,0) rotate('+(step*24)+'deg)'});}
-  const anim=ball.animate(frames,{duration:5200+i*35,delay:i*100,easing:'linear',fill:'forwards'});
-  anim.onfinish=()=>{ball.style.left=endX+'px';ball.style.top=(h-36)+'px';ball.style.transform='translate(-50%,0)';ball.style.boxShadow='0 0 20px #f6c453';ball.style.background='radial-gradient(circle at 35% 30%,#fff,#f6c453 40%,#b66b08 85%)';slot.classList.add('winner');completed++;if(completed===names.length)showWinners(winners);};
- });
- $('playing').textContent=names.length+' bolinha(s) dos participantes caindo! Cada nick aparece apenas uma vez nesta rodada.';$('result').textContent='Aguardando as bolinhas chegarem aos prêmios...';
+ if(!name){$('playing').textContent='Todos os participantes já jogaram. Clique em RESETAR para começar novamente.';return}
+ playedParticipants.add(name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase());
+ const w=$('board').clientWidth,h=$('board').clientHeight,ball=document.createElement('div');
+ ball.className='named-ball';ball.title=name;ball.textContent='';$('ballLayer').appendChild(ball);
+ const multipliers=['x10K','x217','x22','x5','x1.8','x0.75','x0.3','x0.2','x0.1','x0.2','x0.3','x0.75','x1.8','x5','x22','x217','x10K'];
+ const target=Math.floor(Math.random()*17),slot=$('slots').children[target],rect=$('board').getBoundingClientRect(),sr=slot.getBoundingClientRect(),endX=sr.left-rect.left+sr.width/2;
+ const frames=[];let x=w/2;
+ for(let step=0;step<=90;step++){
+  const p=step/90,gravity=p*p*(h-42),drift=(endX-w/2)*p;
+  const wobble=Math.sin(step*.82)*Math.min(34,5+p*24);
+  x=Math.max(9,Math.min(w-9,w/2+drift+wobble));
+  frames.push({left:x+'px',top:(8+gravity)+'px',transform:'translate(-50%,0)'});
+ }
+ isDropping=true;$('start').disabled=true;$('playing').textContent='A bolinha está caindo...';$('result').textContent='Aguardando o resultado...';
+ const anim=ball.animate(frames,{duration:4200,easing:'linear',fill:'forwards'});
+ anim.onfinish=()=>{
+  ball.style.left=endX+'px';ball.style.top=(h-34)+'px';slot.classList.add('winner');
+  const prize=multipliers[target];
+  $('playing').textContent='Bolinha finalizada!';$('result').textContent='Resultado: '+prize;
+  showWinners([{name,prize}]);
+ };
 }
 function showWinners(winners){
  $('winnerList').innerHTML=winners.map(w=>'<div class="winner-row"><strong>'+w.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><strong>'+w.prize.toLocaleString('pt-BR')+' VIP</strong></div>').join('');
