@@ -47,7 +47,8 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
 .modal-card{
  width:min(100%,480px);background:#141b2b;
  border:1px solid #59647a;border-radius:18px;
- padding:24px;box-shadow:0 20px 70px #000
+ padding:24px;box-shadow:0 20px 70px #000;
+ overflow:hidden;
 }
 .progress-track{
  height:18px;background:#080e1b;border:1px solid #394963;
@@ -59,11 +60,54 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
  transition:width .2s linear
 }
 #winnerList{
- max-height:300px;overflow:auto;text-align:left;margin:12px 0
+ max-height:300px;overflow:auto;text-align:left;margin:12px 0;
+ overflow-x:hidden;
 }
 .winner-row{
- display:flex;justify-content:space-between;gap:12px;
- padding:10px;border-bottom:1px solid #30384c
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:12px;margin:7px 0;
+ background:#0b1322;border:1px solid #303b55;
+ border-radius:10px;
+}
+
+/* ANIMAÇÃO DOS GANHADORES */
+@keyframes winnerSlide{
+ 0%{
+  opacity:0;
+  transform:translateX(100%);
+ }
+ 70%{
+  opacity:1;
+  transform:translateX(-5px);
+ }
+ 100%{
+  opacity:1;
+  transform:translateX(0);
+ }
+}
+
+.winner-row.winner-enter{
+ animation:winnerSlide .75s cubic-bezier(.22,.8,.25,1) both;
+}
+
+.winner-name{
+ color:#f6c453;
+ font-weight:800;
+ overflow-wrap:anywhere;
+}
+
+.winner-prize{
+ color:#34d399;
+ font-weight:900;
+ white-space:nowrap;
+ text-align:right;
+}
+
+.winner-title{
+ text-align:center;
+ color:#f6c453;
+ font-weight:800;
+ margin:14px 0;
 }
 
 /* CONFIGURAÇÕES */
@@ -110,6 +154,8 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
 }
 @media(max-width:500px){
  .chance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modal-card{padding:18px}
+ .winner-row{font-size:14px}
 }
 </style>
 </head>
@@ -187,12 +233,15 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
 
 <div id="loadingModal">
  <div class="modal-card">
-  <h2>Apurando os prêmios...</h2>
+  <h2>🏆 Apurando os prêmios...</h2>
   <p id="progressLabel">Carregando 0%</p>
   <div class="progress-track">
    <div id="progressFill"></div>
   </div>
+
+  <div class="winner-title">🎉 GANHADORES 🎉</div>
   <div id="winnerList"></div>
+
   <button onclick="closeWinners()">FECHAR</button>
  </div>
 </div>
@@ -252,12 +301,10 @@ const premiosMV={
   13:'400 MV'
 };
 
-/* NOME DO PRÊMIO */
 function nomePremio(i){
  return premiosMV[i] || vals[i]+' Km';
 }
 
-/* VALOR QUE SERÁ MOSTRADO NA APURAÇÃO */
 function valorPremio(i){
  return premiosMV[i] || (vals[i]*1000).toLocaleString('pt-BR')+' VIP';
 }
@@ -530,14 +577,43 @@ function mkBall(name,idx,startAt){
  return{name,idx,pts,R,last:0,startAt,x:W/2,y:Y0-26,on:false};
 }
 
-/* APURAÇÃO */
+/* APURAÇÃO DOS GANHADORES */
 function updateApuration(){
- $('winnerList').innerHTML=allWinners.map(w=>
-  '<div class="winner-row">'+
-   '<strong>'+esc(w.name)+'</strong>'+
-   '<strong>'+esc(w.prize)+'</strong>'+
-  '</div>'
- ).join('');
+
+ const list=$('winnerList');
+
+ /*
+  Só adiciona os ganhadores que ainda não estão na tela.
+  Assim, os anteriores não reiniciam a animação.
+ */
+ while(list.children.length<allWinners.length){
+
+  const index=list.children.length;
+  const w=allWinners[index];
+
+  const row=document.createElement('div');
+  row.className='winner-row winner-enter';
+
+  const name=document.createElement('strong');
+  name.className='winner-name';
+  name.textContent='🏆 '+w.name;
+
+  const prize=document.createElement('strong');
+  prize.className='winner-prize';
+  prize.textContent=w.prize;
+
+  row.appendChild(name);
+  row.appendChild(prize);
+
+  list.appendChild(row);
+
+  /*
+   Remove a classe de animação depois que termina.
+   */
+  row.addEventListener('animationend',()=>{
+   row.classList.remove('winner-enter');
+  },{once:true});
+ }
 
  let percent=totalLaunched>0?
   Math.floor((totalLanded/totalLaunched)*100):0;
