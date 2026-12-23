@@ -29,6 +29,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:820px){.lay{grid-template-columns:1fr}}
 .board{background:#111;border:1px solid #252525;border-radius:12px;padding:6px}
 canvas{display:block;width:100%;height:auto}
+
+/* MANTÉM OS ELEMENTOS NO HTML, MAS ESCONDE OS TEXTOS */
+#playing,#result{display:none}
+
 .result{font-size:clamp(20px,4vw,28px);color:#f6c453;font-weight:800;min-height:38px}
 .side h2{margin-top:0}
 .side button{width:100%;margin:6px 0;padding:15px}
@@ -89,7 +93,10 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
     <canvas id="cv" width="600" height="460"></canvas>
    </div>
 
-   </section>
+   <!-- Elementos ocultos para o JavaScript não apresentar erro -->
+   <p id="playing" class="big"></p>
+   <div class="result" id="result"></div>
+  </section>
 
   <aside class="side">
    <section class="card">
@@ -177,16 +184,18 @@ const vals=[
  5,3,8
 ];
 
-/* PORCENTAGEM DE CADA CASA — TOTAL 100% */
+/* PORCENTAGENS DAS 17 CASAS */
 const chances=[
-  1,1,1,1,1,1,1,1,1,
-  1,1,1,1,1,1,1,1
+  1,15,8,12,1,9,4,15,2,
+  12,15,1,10,15,5,8,2
 ];
 
-/* CONFERE AS PORCENTAGENS */
-if(chances.length!==17 ||
-   chances.some(v=>!Number.isFinite(v)||v<0) ||
-   chances.reduce((a,b)=>a+b,0)<=0){
+/* CONFERE SE AS CHANCES SÃO VÁLIDAS */
+if(
+ chances.length!==17 ||
+ chances.some(v=>!Number.isFinite(v)||v<0) ||
+ chances.reduce((a,b)=>a+b,0)<=0
+){
  throw new Error('Configure 17 valores válidos e uma soma maior que zero.');
 }
 
@@ -284,10 +293,11 @@ function draw(now){
  });
 }
 
-/* SORTEIA A CASA CONFORME AS PORCENTAGENS */
+/* SORTEIA A CASA CONFORME AS CHANCES */
 function mkBall(name,idx,startAt){
 
- let sorteio=Math.random()*100;
+ const total=chances.reduce((a,b)=>a+b,0);
+ let sorteio=Math.random()*total;
  let R=0;
 
  for(let i=0;i<chances.length;i++){
@@ -299,7 +309,7 @@ function mkBall(name,idx,startAt){
   }
  }
 
- /* CAMINHO ALEATÓRIO ATÉ A CASA SORTEADA */
+ /* MONTA UM CAMINHO ATÉ A CASA SORTEADA */
  const movimentos=Array(16).fill(0);
 
  for(let i=0;i<R;i++){
@@ -338,12 +348,12 @@ function mkBall(name,idx,startAt){
  };
 }
 
-/* ATUALIZA A JANELA COMPARTILHADA */
+/* ATUALIZA A JANELA DE APURAÇÃO */
 function updateApuration(){
  $('winnerList').innerHTML=allWinners.map(w=>
   '<div class="winner-row">'+
    '<strong>'+esc(w.name)+'</strong>'+
-   '<strong>'+w.prize.toLocaleString('pt-BR')+' MOEDAS VIP</strong>'+
+   '<strong>'+w.prize.toLocaleString('pt-BR')+' VIP</strong>'+
   '</div>'
  ).join('');
 
@@ -363,7 +373,7 @@ function updateApuration(){
  }
 }
 
-/* ABRE A MESMA JANELA PARA TODOS OS GANHADORES */
+/* ABRE A JANELA COMPARTILHADA */
 function openApuration(){
  modalOpen=true;
  $('loadingModal').classList.add('show');
@@ -391,8 +401,6 @@ function land(b,now){
 
  totalLanded++;
 
- $('result').textContent=b.name+' → '+vals[b.R]+'Km';
-
  if(!modalOpen){
   openApuration();
  }else{
@@ -400,6 +408,7 @@ function land(b,now){
  }
 
  if(totalLanded>=totalLaunched){
+  $('playing').textContent='';
  }
 }
 
@@ -458,7 +467,6 @@ function setButtons(){
 /* SOLTAR BOLINHAS */
 function drop(n){
  if(!queueNames.length){
-  $('playing').textContent='Nenhum jogador registrado.';
   return;
  }
 
@@ -467,7 +475,6 @@ function drop(n){
  );
 
  if(!pending.length){
-  $('playing').textContent='Todos os participantes já jogaram. Clique em RESETAR para começar novamente.';
   return;
  }
 
@@ -487,21 +494,12 @@ function drop(n){
  renderQueue();
  updateApuration();
  setButtons();
-
- $('playing').textContent=
-  batchNames.length===1
-   ?'A bolinha de '+batchNames[0]+' está caindo...'
-   :batchNames.length+' bolinhas estão caindo...';
-
- }
+}
 
 /* FECHAR JANELA */
 function closeWinners(){
  modalOpen=false;
  $('loadingModal').classList.remove('show');
-
- if(!balls.length && totalLanded>=totalLaunched){
-  }
 }
 
 /* LISTA DE PARTICIPANTES */
@@ -592,10 +590,10 @@ async function act(action){
    $('progressFill').style.width='0%';
    $('progressLabel').textContent='Carregando 0%';
 
-   $('playing').textContent='Rodada resetada. Pronto para jogar.';
-   $('result').textContent='Boa sorte!';
+   $('playing').textContent='';
+   $('result').textContent='';
 
-   /* MANTÉM OS PRÊMIOS E AS PORCENTAGENS FIXOS */
+   /* PRÊMIOS E CHANCES CONTINUAM FIXOS */
    setButtons();
   }
 
@@ -609,13 +607,13 @@ async function act(action){
 /* ATUALIZAR PARTICIPANTES */
 async function refresh(){
  try{
-  let s=await(
-   await fetch('/api/admin/state',{
-    headers:{'x-admin-password':pw}
-   })
-  ).json();
+  let r=await fetch('/api/admin/state',{
+   headers:{'x-admin-password':pw}
+  });
 
-  if(!s.queue)return;
+  let s=await r.json();
+
+  if(!r.ok || !s.queue)return;
 
   queueNames=s.queue.map(p=>p.name);
   renderQueue();
