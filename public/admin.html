@@ -18,7 +18,6 @@ li{padding:7px;border-bottom:1px solid #30384c;display:flex;justify-content:spac
 #progressFill{height:100%;width:0;background:linear-gradient(90deg,#e7a92e,#ffe08a);transition:width .04s linear}
 #winnerList{max-height:240px;overflow:auto;text-align:left;margin:12px 0}
 .winner-row{display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #30384c}
-.winner-row strong:last-child{color:#f6c453;white-space:nowrap}
 </style></head>
 <body><main>
 <h1>Vitorcrf1</h1>
@@ -43,12 +42,12 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
-let pw='',queueNames=[],busy=false,loadingTimer=null,confirmDelay=null,balls=[],results=[],landed=0,expected=0;
+let pw='',queueNames=[],loadingTimer=null,confirmDelay=null,balls=[],slotF={},pegF={},parts=[];
+let winnerQueue=[],showingWinner=false;
 const played=new Set();
 const W=600,H=460,DX=30,DY=24,Y0=40,SY=Y0+15*DY+14,SEG=200;
 const cv=$('cv'),x=cv.getContext('2d');
-let vals=[],slotF={},pegF={},parts=[];
-/* 17 casas: valores inteiros de 1Km a 10Km, em posições aleatórias (todos aparecem ao menos uma vez) */
+let vals=[];
 function shuffleSlots(){
  const a=[1,2,3,4,5,6,7,8,9,10];for(let i=0;i<7;i++)a.push(1+rnd(10));
  for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}
@@ -76,17 +75,20 @@ function draw(now){
   x.fillText(nm,Math.max(30,Math.min(W-30,b.x)),b.y-10);x.shadowBlur=0;
  });
 }
-function mkBall(name,idx,startAt){
+function mkBall(name,idx,startAt,batch){
  let R=0;const pts=[{x:W/2,y:Y0-26}];
  for(let k=0;k<16;k++){pts.push({x:W/2+(R-k/2)*DX,y:Y0+k*DY-7,r:k,i:R+1});if(rnd(2))R++}
  pts.push({x:W/2+(R-8)*DX,y:SY+11});
- return{name,idx,pts,R,last:0,startAt,x:W/2,y:Y0-26,on:false};
+ return{name,idx,pts,R,last:0,startAt,x:W/2,y:Y0-26,on:false,batch};
 }
 function land(b,now){
  slotF[b.R]=now;spark(W/2+(b.R-8)*DX,SY,now,10,1.6);
- results[b.idx]={name:b.name,prize:vals[b.R]*1000};landed++;
+ b.batch.results[b.idx]={name:b.name,prize:vals[b.R]*1000};b.batch.landed++;
  $('result').textContent=b.name+' → '+vals[b.R]+'Km';
- if(landed===expected)showWinners(results.slice());
+ if(b.batch.landed===b.batch.expected){
+  winnerQueue.push(b.batch.results.slice());
+  processWinnerQueue();
+ }
 }
 function loop(now){
  balls=balls.filter(b=>{
@@ -101,33 +103,37 @@ function loop(now){
  });
  draw(now);requestAnimationFrame(loop);
 }
-function setButtons(){$('d1').disabled=$('d10').disabled=busy}
+function setButtons(){$('d1').disabled=false;$('d10').disabled=false}
 function drop(n){
- if(busy)return;
  if(!queueNames.length){$('playing').textContent='Nenhum jogador registrado.';return}
  const pending=queueNames.filter(nm=>!played.has(norm(nm)));
  if(!pending.length){$('playing').textContent='Todos os participantes já jogaram. Clique em RESETAR para começar novamente.';return}
- const batch=pending.slice(0,n),now=performance.now();
- busy=true;setButtons();results=[];landed=0;expected=batch.length;slotF={};
- batch.forEach((nm,i)=>{played.add(norm(nm));balls.push(mkBall(nm,i,now+i*450))});
+ const batchNames=pending.slice(0,n),now=performance.now();
+ const batch={results:new Array(batchNames.length),landed:0,expected:batchNames.length};
+ batchNames.forEach((nm,i)=>{played.add(norm(nm));balls.push(mkBall(nm,i,now+i*450,batch))});
  renderQueue();
- $('playing').textContent=batch.length===1?'A bolinha de '+batch[0]+' está caindo...':batch.length+' bolinhas estão caindo...';
+ $('playing').textContent=batchNames.length===1?'A bolinha de '+batchNames[0]+' está caindo...':batchNames.length+' bolinhas estão caindo...';
  $('result').textContent='Aguardando o resultado...';
 }
-function showWinners(winners){
+function processWinnerQueue(){
+ if(showingWinner||!winnerQueue.length)return;
+ showingWinner=true;
+ const winners=winnerQueue.shift();
  $('winnerList').innerHTML=winners.map(w=>'<div class="winner-row"><strong>'+esc(w.name)+'</strong><strong>'+w.prize.toLocaleString('pt-BR')+' VIP</strong></div>').join('');
  $('playing').textContent='Bolinhas finalizadas! Apurando os prêmios...';
- if(loadingTimer)clearInterval(loadingTimer);if(confirmDelay)clearTimeout(confirmDelay);
- confirmDelay=setTimeout(()=>{
-  confirmDelay=null;$('loadingModal').classList.add('show');let p=0;$('progressLabel').textContent='Carregando 0%';$('progressFill').style.width='0%';
-  loadingTimer=setInterval(()=>{
-   p=Math.min(100,p+1);$('progressLabel').textContent='Carregando '+p+'%';$('progressFill').style.width=p+'%';
-   if(p>=100){clearInterval(loadingTimer);loadingTimer=null;$('progressLabel').textContent='100% — Prêmios confirmados!';busy=false;setButtons();
-    $('playing').textContent='Pronto! Solte as próximas bolinhas quando quiser.';$('result').textContent='Confira os ganhadores e seus prêmios.'}
-  },35);
- },1200);
+ $('loadingModal').classList.add('show');
+ let p=0;$('progressLabel').textContent='Carregando 0%';$('progressFill').style.width='0%';
+ if(loadingTimer)clearInterval(loadingTimer);
+ loadingTimer=setInterval(()=>{
+  p=Math.min(100,p+1);$('progressLabel').textContent='Carregando '+p+'%';$('progressFill').style.width=p+'%';
+  if(p>=100){clearInterval(loadingTimer);loadingTimer=null;$('progressLabel').textContent='100% — Prêmios confirmados!'}
+ },35);
 }
-function closeWinners(){$('loadingModal').classList.remove('show')}
+function closeWinners(){
+ $('loadingModal').classList.remove('show');showingWinner=false;
+ if(winnerQueue.length)processWinnerQueue();
+ else if(!balls.length){$('playing').textContent='Pronto! Solte as próximas bolinhas quando quiser.';$('result').textContent='Confira os ganhadores e seus prêmios.'}
+}
 function renderQueue(){
  $('count').textContent=queueNames.length;
  $('queue').innerHTML=queueNames.map(n=>'<li'+(played.has(norm(n))?' class="done"':'')+'><span>'+esc(n)+'</span></li>').join('');
@@ -135,8 +141,9 @@ function renderQueue(){
 async function login(){pw=$('pw').value;try{let r=await fetch('/api/admin/check',{headers:{'x-admin-password':pw}}),d=await r.json();if(!r.ok)throw Error(d.error||'Senha incorreta');$('login').classList.add('hidden');$('panel').classList.remove('hidden');refresh()}catch(e){$('msg').textContent=e.message||'Não foi possível entrar.';pw=''}}
 function logout(){pw='';$('pw').value='';$('panel').classList.add('hidden');$('login').classList.remove('hidden')}
 async function act(action){try{let r=await fetch('/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':pw},body:'{}'}),d=await r.json();if(!r.ok){alert(d.error||'Erro');return}
- if(action==='reset'){if(confirmDelay){clearTimeout(confirmDelay);confirmDelay=null}if(loadingTimer){clearInterval(loadingTimer);loadingTimer=null}
-  played.clear();balls=[];results=[];landed=0;expected=0;slotF={};busy=false;setButtons();shuffleSlots();closeWinners();
+ if(action==='reset'){
+  if(loadingTimer){clearInterval(loadingTimer);loadingTimer=null}
+  winnerQueue=[];showingWinner=false;played.clear();balls=[];slotF={};pegF={};parts=[];closeWinners();shuffleSlots();
   $('playing').textContent='Rodada resetada. Pronto para jogar.';$('result').textContent='Boa sorte!'}
  refresh()}catch{alert('Falha de conexão.')}}
 async function refresh(){try{let s=await(await fetch('/api/admin/state',{headers:{'x-admin-password':pw}})).json();if(!s.queue)return;queueNames=s.queue.map(p=>p.name);renderQueue()}catch{}}
