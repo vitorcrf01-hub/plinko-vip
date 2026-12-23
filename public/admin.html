@@ -2,18 +2,18 @@
 <title>Vitorcrf1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1c2b48,#080d19 65%);color:#f5f6fb;font-family:system-ui;padding:18px;text-align:center}
-main{width:min(100%,820px);margin:auto}h1{color:#f6c453;letter-spacing:2px}.card{background:#141b2b;border:1px solid #303b55;border-radius:18px;padding:20px;margin:12px auto}
+main{width:min(100%,940px);margin:auto}h1{color:#f6c453;letter-spacing:2px}.card{background:#141b2b;border:1px solid #303b55;border-radius:18px;padding:20px;margin:12px auto}
 input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}input{background:#080e1b;color:white;border:1px solid #3c4863;width:min(100%,330px)}button{background:#f6c453;font-weight:800;cursor:pointer}.secondary{background:#34405a;color:white}.danger{background:#65323b;color:white}button:disabled{opacity:.45;cursor:not-allowed}
 .muted,.small{color:#aab2c5}.hidden{display:none}li{padding:7px;border-bottom:1px solid #30384c;text-align:left}.big{font-size:20px}
-.board{position:relative;width:min(100%,560px);height:410px;margin:18px auto 0;background:radial-gradient(ellipse at center,#171717,#090909 75%);border:1px solid #252525;border-radius:10px;overflow:hidden}
-.peg{position:absolute;width:4px;height:4px;border-radius:50%;background:#a9a9a9;box-shadow:0 0 5px rgba(255,255,255,.28);transform:translate(-50%,-50%)}
+.board{position:relative;width:min(100%,900px);height:500px;margin:18px auto 0;background:radial-gradient(ellipse at center,#171717,#090909 75%);border:1px solid #252525;border-radius:10px;overflow:hidden}
+.peg{position:absolute;width:5px;height:5px;border-radius:50%;background:#aaa;box-shadow:0 0 5px rgba(255,255,255,.3);transform:translate(-50%,-50%)}
 .named-ball{position:absolute;z-index:6;top:8px;left:50%;width:14px;min-width:14px;height:14px;padding:0;overflow:visible;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9f3ff,#1689ff 55%,#0753b7);box-shadow:0 0 12px #1689ff;color:transparent;font-size:0;transform:translateX(-50%);border:1px solid #9bd7ff}100%{transform:scale(1.65);opacity:0}}
-.slots{position:absolute;z-index:2;left:2%;bottom:8px;width:96%;height:23px;margin:0;display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
-.slots b{display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.5vw,10px);background:#0877d8;color:#fff;padding:2px 0;border-radius:3px;font-weight:800;white-space:nowrap}
+.slots{position:absolute;z-index:2;left:1.5%;bottom:8px;width:97%;height:28px;margin:0;display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
+.slots b{display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.25vw,11px);background:#0877d8;color:#fff;padding:2px 0;border-radius:4px;font-weight:800;white-space:nowrap;min-width:0}
 .slots b.winner{background:#f6c453;color:#101827;box-shadow:0 0 12px #f6c453}
 .result{font-size:clamp(20px,4vw,28px);color:#f6c453;font-weight:800;min-height:38px}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.actions button{min-width:190px;font-size:19px;padding:16px 24px}
-@media(max-width:520px){.board{height:340px}.card{padding:14px}.slots b{padding:2px 0;font-size:7px}.actions button{width:100%}}
+@media(max-width:520px){.board{height:420px}.card{padding:14px}.slots{height:24px;gap:1px}.slots b{padding:2px 0;font-size:6px}.actions button{width:100%}}
 
 #loadingModal{position:fixed;inset:0;z-index:30;background:rgba(3,7,15,.88);display:none;align-items:center;justify-content:center;padding:18px}
 #loadingModal.show{display:flex}
@@ -30,7 +30,7 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 <div id="panel" class="hidden">
 <section class="card">
 <h2>Jogo de Prêmios</h2>
-<div class="board" id="board"><div id="pegs"></div><div id="ballLayer"></div><div class="slots" id="slots"><b>x10K</b><b>x217</b><b>x22</b><b>x5</b><b>x1.8</b><b>x0.75</b><b>x0.3</b><b>x0.2</b><b>x0.1</b><b>x0.2</b><b>x0.3</b><b>x0.75</b><b>x1.8</b><b>x5</b><b>x22</b><b>x217</b><b>x10K</b></div></div>
+<div class="board" id="board"><div id="pegs"></div><div id="ballLayer"></div><div class="slots" id="slots"><b>10Km</b><b>5Km</b><b>3Km</b><b>2Km</b><b>1,5Km</b><b>1,2Km</b><b>1Km</b><b>750</b><b>500</b><b>750</b><b>1Km</b><b>1,2Km</b><b>1,5Km</b><b>2Km</b><b>3Km</b><b>5Km</b><b>10Km</b></div></div>
 <p id="playing" class="big">Aguardando próxima rodada</p><div class="result" id="result">Boa sorte!</div>
 <div class="actions"><button id="start" onclick="dropBalls()">JOGAR</button><button class="danger" onclick="act('reset')">RESETAR</button></div>
 <p id="current" class="small">Pronto para jogar.</p>
@@ -41,7 +41,18 @@ input,button{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
 <div id="loadingModal"><div class="modal-card"><h2>Apurando os prêmios...</h2><p id="progressLabel">Carregando 0%</p><div class="progress-track"><div id="progressFill"></div></div><div id="winnerList"></div><button onclick="closeWinners()">FECHAR</button></div></div>
 <script>
 const $=id=>document.getElementById(id);let pw='';const playedParticipants=new Set();let loadingTimer=null,confirmationDelay=null,isDropping=false;
-function drawPegs(){const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';for(let row=0;row<14;row++){const count=row+3,span=Math.min(w-24,(count-1)*34),y=24+row*25;for(let j=0;j<count;j++){const peg=document.createElement('i');peg.className='peg';peg.style.left=(w/2-span/2+j*span/(count-1))+'px';peg.style.top=y+'px';layer.appendChild(peg)}}}
+let pegPoints=[];
+function drawPegs(){
+ const w=$('board').clientWidth,layer=$('pegs');layer.innerHTML='';pegPoints=[];
+ const rows=22,top=22,bottom=58,usableH=$('board').clientHeight-top-bottom;
+ for(let row=0;row<rows;row++){
+  const count=row+3,span=Math.min(w-34,(count-1)*Math.min(34,(w-34)/(rows+2))),y=top+row*(usableH/(rows-1));
+  for(let j=0;j<count;j++){
+   const x=w/2-span/2+j*span/(count-1),peg=document.createElement('i');
+   peg.className='peg';peg.style.left=x+'px';peg.style.top=y+'px';layer.appendChild(peg);pegPoints.push({x,y});
+  }
+ }
+}
 function dropBalls(){
  [...$('slots').children].forEach(slot=>slot.classList.remove('winner'));
  const registered=[...$('queue').children].map(li=>li.textContent.trim()).filter(Boolean);
@@ -50,25 +61,35 @@ function dropBalls(){
  if(!registered.length){$('playing').textContent='Nenhum jogador registrado.';return}
  if(!name){$('playing').textContent='Todos os participantes já jogaram. Clique em RESETAR para começar novamente.';return}
  playedParticipants.add(name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase());
- const w=$('board').clientWidth,h=$('board').clientHeight,ball=document.createElement('div');
- ball.className='named-ball';ball.title=name;ball.textContent='';$('ballLayer').appendChild(ball);
- const multipliers=['x10K','x217','x22','x5','x1.8','x0.75','x0.3','x0.2','x0.1','x0.2','x0.3','x0.75','x1.8','x5','x22','x217','x10K'];
- const target=Math.floor(Math.random()*17),slot=$('slots').children[target],rect=$('board').getBoundingClientRect(),sr=slot.getBoundingClientRect(),endX=sr.left-rect.left+sr.width/2;
- const frames=[];let x=w/2;
- for(let step=0;step<=90;step++){
-  const p=step/90,gravity=p*p*(h-42),drift=(endX-w/2)*p;
-  const wobble=Math.sin(step*.82)*Math.min(34,5+p*24);
-  x=Math.max(9,Math.min(w-9,w/2+drift+wobble));
-  frames.push({left:x+'px',top:(8+gravity)+'px',transform:'translate(-50%,0)'});
+ const board=$('board'),w=board.clientWidth,h=board.clientHeight,ball=document.createElement('div');
+ ball.className='named-ball';ball.title=name;$('ballLayer').appendChild(ball);
+ const prizes=[10000,5000,3000,2000,1500,1200,1000,750,500,750,1000,1200,1500,2000,3000,5000,10000];
+ const radius=7;let x=w/2,y=12,vx=(Math.random()-.5)*1.2,vy=0,last=performance.now(),elapsed=0;
+ isDropping=true;$('start').disabled=true;$('playing').textContent='A bolinha de '+name+' está caindo...';$('result').textContent='Aguardando o resultado...';
+ function frame(now){
+  const dt=Math.min(2,(now-last)/16.67);last=now;elapsed+=dt;
+  vy+=.19*dt;x+=vx*dt;y+=vy*dt;
+  if(x<radius+2){x=radius+2;vx=Math.abs(vx)*.78}
+  if(x>w-radius-2){x=w-radius-2;vx=-Math.abs(vx)*.78}
+  for(const peg of pegPoints){
+   const dx=x-peg.x,dy=y-peg.y,dist=Math.hypot(dx,dy),minDist=radius+3.2;
+   if(dist>0&&dist<minDist){
+    const nx=dx/dist,ny=dy/dist;x=peg.x+nx*minDist;y=peg.y+ny*minDist;
+    const dot=vx*nx+vy*ny;if(dot<0){vx=(vx-2*dot*nx)*.78;vy=(vy-2*dot*ny)*.78}
+    vx+=((Math.random()-.5)*1.8);vy=Math.max(vy,.55);
+   }
+  }
+  ball.style.left=x+'px';ball.style.top=y+'px';
+  if(y>=h-42||elapsed>900){
+   const index=Math.max(0,Math.min(16,Math.floor(x/(w/17))));
+   const slot=$('slots').children[index],prize=prizes[index];
+   x=(index+.5)*(w/17);ball.style.left=x+'px';ball.style.top=(h-38)+'px';slot.classList.add('winner');
+   $('playing').textContent='Bolinha finalizada!';$('result').textContent='Resultado: '+prize.toLocaleString('pt-BR')+' moedas VIP';
+   showWinners([{name,prize}]);return;
+  }
+  requestAnimationFrame(frame);
  }
- isDropping=true;$('start').disabled=true;$('playing').textContent='A bolinha está caindo...';$('result').textContent='Aguardando o resultado...';
- const anim=ball.animate(frames,{duration:4200,easing:'linear',fill:'forwards'});
- anim.onfinish=()=>{
-  ball.style.left=endX+'px';ball.style.top=(h-34)+'px';slot.classList.add('winner');
-  const prize=multipliers[target];
-  $('playing').textContent='Bolinha finalizada!';$('result').textContent='Resultado: '+prize;
-  showWinners([{name,prize}]);
- };
+ requestAnimationFrame(frame);
 }
 function showWinners(winners){
  $('winnerList').innerHTML=winners.map(w=>'<div class="winner-row"><strong>'+w.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><strong>'+w.prize.toLocaleString('pt-BR')+' VIP</strong></div>').join('');
