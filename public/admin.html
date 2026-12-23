@@ -181,8 +181,8 @@ const vals=[
 
 /* PORCENTAGEM DE CADA CASA — TOTAL 100% */
 const chances=[
-  1,6,8,6,1,9,4,8,2,
-  5,7,1,9,7,5,8,2,
+  1,1,1,1,1,1,1,1,1,
+  1,1,1,1,1,1,1,1
 ];
 
 /* CONFERE AS PORCENTAGENS */
@@ -496,8 +496,7 @@ function drop(n){
    ?'A bolinha de '+batchNames[0]+' está caindo...'
    :batchNames.length+' bolinhas estão caindo...';
 
- $('result').textContent='Aguardando o resultado...';
-}
+ }
 
 /* FECHAR JANELA */
 function closeWinners(){
@@ -505,8 +504,7 @@ function closeWinners(){
  $('loadingModal').classList.remove('show');
 
  if(!balls.length && totalLanded>=totalLaunched){
-  $('playing').textContent='Pronto! Todas as bolinhas terminaram.';
- }
+  }
 }
 
 /* LISTA DE PARTICIPANTES */
