@@ -127,11 +127,8 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
  <p id="msg" class="muted"></p>
 </section>
 
-<!-- PAINEL PRINCIPAL -->
 <div id="panel" class="hidden">
-
  <div class="lay">
-
   <section>
    <div class="board">
     <canvas id="cv" width="600" height="460"></canvas>
@@ -144,29 +141,22 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
    <section class="card">
     <h2>Jogadores Registrados (<span id="count">0</span>)</h2>
     <ol id="queue"></ol>
-
     <button id="d1" onclick="drop(1)">SOLTAR 1 BOLINHA</button>
     <button id="d10" onclick="drop(10)">SOLTAR 10 BOLINHAS</button>
    </section>
 
    <section class="card">
     <button class="danger" onclick="act('reset')">RESETAR</button>
-
     <button class="secondary" onclick="openConfig()">⚙️ CONFIG</button>
-
     <button class="secondary" onclick="logout()">Sair do painel</button>
    </section>
   </aside>
-
  </div>
 </div>
 
-<!-- TELA SEPARADA DE CONFIGURAÇÃO -->
 <div id="configScreen" class="hidden">
-
  <section class="card">
   <h2>⚙️ CONFIGURAR PORCENTAGENS</h2>
-
   <p class="muted">
    Configure a chance de cada uma das 17 casas.
    Quanto maior o número, maior a chance de sair.
@@ -184,23 +174,13 @@ li.done::after{content:"✓ jogou";color:#34d399;font-size:12px;white-space:nowr
 
   <div class="config-buttons">
    <button onclick="saveChances()">SALVAR PORCENTAGENS</button>
-
-   <button class="secondary" onclick="loadChances()">
-    RECARREGAR SALVAS
-   </button>
-
-   <button class="danger" onclick="restoreChances()">
-    RESTAURAR PADRÃO
-   </button>
-
-   <button class="secondary" onclick="closeConfig()">
-    VOLTAR
-   </button>
+   <button class="secondary" onclick="loadChances()">RECARREGAR SALVAS</button>
+   <button class="danger" onclick="restoreChances()">RESTAURAR PADRÃO</button>
+   <button class="secondary" onclick="closeConfig()">VOLTAR</button>
   </div>
 
   <p id="chanceMessage" class="muted"></p>
  </section>
-
 </div>
 
 </main>
@@ -257,10 +237,26 @@ const cv=$('cv');
 const x=cv.getContext('2d');
 
 const vals=[
- 10,0,4,1.5,9,3.5,6,
+ 10,0,4,1,9,3.5,6,
  0,7,1,0,7.5,2,0,
  5,3,8
 ];
+
+/* PRÊMIOS ESPECIAIS EM MV */
+const premiosMV={
+  5:'700 MV',
+  11:'500 MV'
+};
+
+/* NOME DO PRÊMIO */
+function nomePremio(i){
+ return premiosMV[i] || vals[i]+' Km';
+}
+
+/* VALOR QUE SERÁ MOSTRADO NA APURAÇÃO */
+function valorPremio(i){
+ return premiosMV[i] || (vals[i]*1000).toLocaleString('pt-BR')+' VIP';
+}
 
 let chances=[
   1,15,8,12,1,9,4,15,2,
@@ -288,7 +284,7 @@ function createChanceInputs(){
  $('chanceGrid').innerHTML=vals.map((v,i)=>`
   <div class="chance-item">
    <label>Casa ${i+1}</label>
-   <div class="small">${v} Km</div>
+   <div class="small">${nomePremio(i)}</div>
    <input
     type="number"
     min="0"
@@ -450,7 +446,7 @@ function draw(now){
   x.font='bold 9.5px system-ui';
   x.textAlign='center';
   x.textBaseline='middle';
-  x.fillText(vals[j]+'Km',cx,SY+11.5+dy);
+  x.fillText(nomePremio(j),cx,SY+11.5+dy);
  }
 
  parts=parts.filter(p=>now-p.t<380);
@@ -535,7 +531,7 @@ function updateApuration(){
  $('winnerList').innerHTML=allWinners.map(w=>
   '<div class="winner-row">'+
    '<strong>'+esc(w.name)+'</strong>'+
-   '<strong>'+w.prize.toLocaleString('pt-BR')+' VIP</strong>'+
+   '<strong>'+esc(w.prize)+'</strong>'+
   '</div>'
  ).join('');
 
@@ -563,7 +559,7 @@ function land(b,now){
 
  spark(W/2+(b.R-8)*DX,SY,now,10,1.6);
 
- const prize=vals[b.R]*1000;
+ const prize=valorPremio(b.R);
 
  allWinners.push({name:b.name,prize});
  totalLanded++;
